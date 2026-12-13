@@ -1,0 +1,23 @@
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* Smooth hover state for inactive horizontal navbar tabs */
+header nav a:hover {
+  opacity: 1 !important;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Subtle card elevation on Dashboard & Ledger tables */
+.card {
+  border-radius: 14px;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.card:hover {
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06) !important;
+}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to Citracker{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center g-5 py-4">
+    <div class="col-lg-7">
+      <div class="d-inline-flex align-items-center gap-2 mb-3 px-3 py-1 rounded-pill bg-success bg-opacity-10 text-emerald fw-semibold small">
+        <i class="bi bi-shield-check"></i> Smart Personal Finance & Savings Tracker
+      </div>
+      <h1 class="display-4 fw-bold text-dark mb-3">
+        Know where your money goes to<span class="text-emerald"></span>.
+      </h1>
+      <p class="lead text-muted mb-4">
+        Log your details to get started!  
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'register' %}" class="btn btn-emerald btn-lg fw-semibold px-4">Create Account</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-dark btn-lg px-4">Sign In</a>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+  <a href="{% url 'add_income' %}" class="btn btn-emerald fw-semibold">+ Add Income</a>
+  <a href="{% url 'add_expense' %}" class="btn btn-dark fw-semibold">+ Add Expense</a>
+  {% if user.is_staff %}
+    <a href="{% url 'add_user' %}" class="btn btn-outline-primary fw-semibold">+ Add User</a>
+  {% endif %}
+</div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm p-4" style="background-color: #0f172a; color: #ffffff;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="fw-semibold text-success">Monthly Savings Check</span>
+          <span class="badge bg-success bg-opacity-25 text-success"></span>
+        </div>
+        <p class="fs-5 fw-semibold mb-2"></p>
+        <div class="progress bg-secondary bg-opacity-25 mb-2" style="height: 10px;">
+          <div class="progress-bar bg-success" style="width: 77%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary">
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <div>
+      <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-emerald me-2"></i>Registered & Logged-In Users (Admin View)</h6>
+      <small class="text-muted">Click any username to view their full details and financial activity</small>
+    </div>
+    <span class="badge bg-dark">{{ users_data|length }} Users</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Username</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Last Login</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users_data %}
+        <tr>
+          <td>
+            <a href="#" class="fw-bold text-emerald text-decoration-none"
+               data-bs-toggle="modal" data-bs-target="#dashUserModal{{ item.user.id }}">
+              <i class="bi bi-person-circle me-1"></i>{{ item.user.username }}
+            </a>
+          </td>
+          <td>{{ item.profile.name|default:"—" }}</td>
+          <td class="text-muted small">{{ item.user.email|default:"—" }}</td>
+          <td>
+            {% if item.user.is_staff %}
+              <span class="badge bg-primary">Admin</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">User</span>
+            {% endif %}
+          </td>
+          <td class="small">
+            {% if item.user.last_login %}
+              <span class="text-success fw-semibold">{{ item.user.last_login|date:"M d, Y H:i" }}</span>
+            {% else %}
+              <span class="text-muted">Never logged in</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary"
+                    data-bs-toggle="modal" data-bs-target="#dashUserModal{{ item.user.id }}">
+              View Info
+            </button>
+          </td>
+        </tr>
+
+        <!-- User Details Modal -->
+        <div class="modal fade" id="dashUserModal{{ item.user.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+              <div class="modal-header text-white" style="background-color: #0f172a;">
+                <h5 class="modal-title fw-bold">User Details: {{ item.user.username }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body p-4">
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Full Name:</span>
+                    <strong>{{ item.profile.name|default:"Not provided" }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Email:</span>
+                    <strong>{{ item.user.email|default:"Not provided" }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Date Joined:</span>
+                    <strong>{{ item.user.date_joined|date:"M d, Y" }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Last Login:</span>
+                    <strong>{{ item.user.last_login|date:"M d, Y H:i"|default:"Never" }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Total Income:</span>
+                    <strong class="text-emerald">KES {{ item.total_income|floatformat:2 }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Total Expenses:</span>
+                    <strong class="text-danger">KES {{ item.total_expenses|floatformat:2 }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span class="text-muted">Savings Rule & Saved:</span>
+                    <strong>{{ item.rule.rule_type }} (KES {{ item.rule.amount_saved|floatformat:2 }})</strong>
+                  </li>
+                </ul>
+              </div>
+              <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+{% endblock %}

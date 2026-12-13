@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Add Income{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 560px;">
+  <a href="{% url 'income' %}" class="text-decoration-none text-muted mb-3 d-inline-block">
+    &larr; Back to Income Ledger
+  </a>
+  <div class="card border-0 shadow-sm p-4">
+    <h4 class="fw-bold mb-1">Add New Income</h4>
+    <p class="text-muted small mb-4">Enter your occupation, source, and salary to save to your dashboard.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Occupation</label>
+        <input type="text" name="occupation" class="form-control" placeholder="e.g. Software Developer, Nurse, Business Owner" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Income Source</label>
+        <input type="text" name="source" class="form-control" placeholder="e.g. Monthly Salary, M-Pesa Client Payout" required />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Amount / Salary (KES)</label>
+        <input type="number" step="0.01" name="amount" class="form-control" placeholder="e.g. 55000" required />
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-emerald fw-semibold px-4">Save Income</button>
+        <a href="{% url 'income' %}" class="btn btn-light border">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

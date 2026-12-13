@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Manage Users{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">Administrator: User Directory</h2>
+  <p class="text-muted small mb-0">Click any username to inspect their profile details, login activity, and financial summary</p>
+</div>
+
+<div class="row g-4">
+  <!-- Left: Add New User Form -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Add New User</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Jane Doe" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="e.g. jane_doe" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="jane@example.com" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Temporary Password</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-emerald fw-semibold w-100">Create User</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right: Registered & Logged-In Users Table -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">All Users (Click Username for Details)</h6>
+        <span class="badge bg-dark">{{ users_data|length }} Total</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Last Login</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in users_data %}
+            <tr>
+              <td>
+                <!-- Clickable Username -->
+                <a href="#" class="fw-bold text-emerald text-decoration-none"
+                   data-bs-toggle="modal" data-bs-target="#userDetailModal{{ item.user.id }}">
+                  <i class="bi bi-person-circle me-1"></i>{{ item.user.username }}
+                </a>
+                <div class="small text-muted">{{ item.profile.name|default:"No full name" }}</div>
+              </td>
+              <td>
+                {% if item.user.is_staff %}
+                  <span class="badge bg-primary">Admin</span>
+                {% else %}
+                  <span class="badge bg-light text-dark border">User</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if item.user.last_login %}
+                  <span class="text-success fw-semibold">{{ item.user.last_login|date:"M d, Y H:i" }}</span>
+                {% else %}
+                  <span class="text-muted">Never logged in</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if item.user != request.user %}
+                <form method="post" action="{% url 'delete_user' item.user.id %}" class="d-inline" onsubmit="return confirm('Delete user {{ item.user.username }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+                {% else %}
+                <span class="badge bg-success bg-opacity-10 text-success">You</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- User Details Modal for {{ item.user.username }} -->
+            <div class="modal fade" id="userDetailModal{{ item.user.id }}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                  <div class="modal-header text-white" style="background-color: #0f172a;">
+                    <h5 class="modal-title fw-bold">User Information: {{ item.user.username }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body p-4">
+                    <ul class="list-group list-group-flush mb-3">
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Full Name:</span>
+                        <strong>{{ item.profile.name|default:"Not provided" }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Email:</span>
+                        <strong>{{ item.user.email|default:"Not provided" }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Date Joined:</span>
+                        <strong>{{ item.user.date_joined|date:"M d, Y" }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Last Login:</span>
+                        <strong>{{ item.user.last_login|date:"M d, Y H:i"|default:"Never" }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Total Income Logged:</span>
+                        <strong class="text-emerald">KES {{ item.total_income|floatformat:2 }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Total Expenses Logged:</span>
+                        <strong class="text-danger">KES {{ item.total_expenses|floatformat:2 }}</strong>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Savings Rule & Saved:</span>
+                        <strong>{{ item.rule.rule_type }} (KES {{ item.rule.amount_saved|floatformat:2 }})</strong>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

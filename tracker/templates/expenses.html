@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Expenses Ledger{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Expenses Ledger</h2>
+    <p class="text-muted small mb-0">Track your spending by expense category</p>
+  </div>
+  <a href="{% url 'add_expense' %}" class="btn btn-danger fw-semibold">
+    <i class="bi bi-plus-circle me-1"></i> Add Expense
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Expense Type</th>
+          <th>Description</th>
+          <th>Amount (KES)</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in expenses %}
+        <tr>
+          <td>{{ item.date_spent }}</td>
+          <td><span class="badge bg-light text-dark border">{{ item.expense_type }}</span></td>
+          <td>{{ item.description }}</td>
+          <td class="text-danger fw-bold">KES {{ item.amount|floatformat:2 }}</td>
+          <td class="text-end">
+            <!-- View Button -->
+            <button type="button" class="btn btn-sm btn-outline-secondary me-1"
+              data-bs-toggle="modal" data-bs-target="#viewModal"
+              data-label1="Expense Type" data-val1="{{ item.expense_type }}"
+              data-label2="Description" data-val2="{{ item.description }}"
+              data-amount="KES {{ item.amount|floatformat:2 }}"
+              data-date="{{ item.date_spent }}">
+              <i class="bi bi-eye"></i>
+            </button>
+            <!-- Edit Button -->
+            <a href="{% url 'edit_expense' item.id %}" class="btn btn-sm btn-outline-warning me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <!-- Delete Button -->
+            <button type="button" class="btn btn-sm btn-outline-danger"
+              data-bs-toggle="modal" data-bs-target="#deleteModal"
+              data-delete-url="{% url 'delete_expense' item.id %}"
+              data-item-name="{{ item.expense_type }} - {{ item.description }}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">No expenses logged yet. Click <strong>Add Expense</strong> to record spending.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Shared View Details Modal -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Expense Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong id="viewField1Label">Expense Type</strong>: <span id="viewField1Value"></span></p>
+        <p><strong id="viewField2Label">Description</strong>: <span id="viewField2Value"></span></p>
+        <p><strong>Amount</strong>: <span id="viewAmount" class="fw-bold text-danger"></span></p>
+        <p class="mb-0"><strong>Date Spent</strong>: <span id="viewDate"></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-danger">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong id="deleteItemName"></strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" id="deleteConfirmForm">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

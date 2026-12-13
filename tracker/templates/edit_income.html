@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Edit Income{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 560px;">
+  <a href="{% url 'income' %}" class="text-decoration-none text-muted mb-3 d-inline-block">
+    &larr; Back to Income Ledger
+  </a>
+  <div class="card border-0 shadow-sm p-4">
+    <h4 class="fw-bold mb-1">Edit Income Record</h4>
+    <p class="text-muted small mb-4">Update your occupation or amount details below.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Occupation</label>
+        <input type="text" name="occupation" class="form-control" value="{{ income.occupation }}" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Income Source</label>
+        <input type="text" name="source" class="form-control" value="{{ income.source }}" required />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Amount / Salary (KES)</label>
+        <input type="number" step="0.01" name="amount" class="form-control" value="{{ income.amount }}" required />
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-warning fw-semibold px-4">Update Income</button>
+        <a href="{% url 'income' %}" class="btn btn-light border">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,58 @@
+@import url('https://googleapis.com');
+
+:root {
+  --ci-emerald: #10b981;
+  --ci-emerald-dark: #059669;
+  --ci-slate-900: #0f172a;
+  --ci-bg: #f8fafc;
+}
+
+body {
+  background-color: var(--ci-bg);
+  color: var(--ci-slate-900);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* Emerald Brand Accents */
+.text-emerald {
+  color: var(--ci-emerald) !important;
+}
+
+.bg-emerald {
+  background-color: var(--ci-emerald) !important;
+}
+
+.btn-emerald {
+  background-color: var(--ci-emerald);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-emerald:hover,
+.btn-emerald:focus {
+  background-color: var(--ci-emerald-dark);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Table & Form Polish */
+.table > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border-color: #cbd5e1;
+  padding: 0.55rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ci-emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}

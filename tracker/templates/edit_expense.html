@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Edit Expense{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 560px;">
+  <a href="{% url 'expense_list' %}" class="text-decoration-none text-muted mb-3 d-inline-block">
+    &larr; Back to Expenses Ledger
+  </a>
+  <div class="card border-0 shadow-sm p-4">
+    <h4 class="fw-bold mb-1">Edit Expense Record</h4>
+    <p class="text-muted small mb-4">Modify the expense category, description, or amount.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Expense Type</label>
+        <select name="expense_type" class="form-select" required>
+          <option value="Housing & Rent" {% if expense.expense_type == 'Housing & Rent' %}selected{% endif %}>Housing & Rent</option>
+          <option value="Food & Groceries" {% if expense.expense_type == 'Food & Groceries' %}selected{% endif %}>Food & Groceries</option>
+          <option value="Transport & Fuel" {% if expense.expense_type == 'Transport & Fuel' %}selected{% endif %}>Transport & Fuel</option>
+          <option value="Utilities & Airtime" {% if expense.expense_type == 'Utilities & Airtime' %}selected{% endif %}>Utilities & Airtime</option>
+          <option value="Healthcare" {% if expense.expense_type == 'Healthcare' %}selected{% endif %}>Healthcare</option>
+          <option value="Entertainment & Personal" {% if expense.expense_type == 'Entertainment & Personal' %}selected{% endif %}>Entertainment & Personal</option>
+          <option value="Other" {% if expense.expense_type == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <input type="text" name="description" class="form-control" value="{{ expense.description }}" required />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Amount Spent (KES)</label>
+        <input type="number" step="0.01" name="amount" class="form-control" value="{{ expense.amount }}" required />
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-warning fw-semibold px-4">Update Expense</button>
+        <a href="{% url 'expense_list' %}" class="btn btn-light border">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

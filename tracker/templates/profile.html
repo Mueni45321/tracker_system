@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">My Profile</h2>
+  <p class="text-muted small mb-0">Manage your Citracker account details</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Update Account Info</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          <input type="text" name="username" class="form-control" value="{{ user.username }}" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email Address</label>
+          <input type="email" name="email" class="form-control" value="{{ user.email }}" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">New Password <span class="text-muted fw-normal small">(leave blank to keep current)</span></label>
+          <input type="password" name="new_password" class="form-control" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-emerald fw-semibold px-4">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-4 mb-4">
+      <h5 class="fw-bold mb-3">Account Activity Summary</h5>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span class="text-muted">Member Since:</span>
+          <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span class="text-muted">Total Income Entries:</span>
+          <strong>{{ income_count }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span class="text-muted">Total Expense Entries:</span>
+          <strong>{{ expense_count }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between px-0">
+          <span class="text-muted">Active Savings Rule:</span>
+          <span class="badge bg-success">{{ savings_rule }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card border-danger border-opacity-25 shadow-sm p-4">
+      <h6 class="fw-bold text-danger">Danger Zone</h6>
+      <p class="small text-muted mb-3">Deleting your account permanently erases your income, expenses, and savings records.</p>
+      <form method="post" action="{% url 'delete_account' %}" onsubmit="return confirm('Permanently delete your account and all financial data?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete My Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

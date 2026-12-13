@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to Citracker{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center g-5 py-4">
+    <div class="col-lg-7">
+      <div class="d-inline-flex align-items-center gap-2 mb-3 px-3 py-1 rounded-pill bg-success bg-opacity-10 text-emerald fw-semibold small">
+        <i class="bi bi-shield-check"></i> Smart Personal Finance & Savings Tracker
+      </div>
+      <h1 class="display-4 fw-bold text-dark mb-3">
+        Track your money with us <span class="text-emerald">Citracker</span>.
+      </h1>
+      <p class="lead text-muted mb-4"></p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'register' %}" class="btn btn-emerald btn-lg fw-semibold px-4">Get Started Free</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-dark btn-lg px-4">Sign In</a>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm p-4" style="background-color: #0f172a; color: #ffffff;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="fw-semibold text-success">Monthly Savings Check</span>
+          <span class="badge bg-success bg-opacity-25 text-success">80/20 Rule</span>
+        </div>
+        <p class="fs-5 fw-semibold mb-2"></p>
+        <div class="progress bg-secondary bg-opacity-25 mb-2" style="height: 10px;">
+          <div class="progress-bar bg-success" style="width: 77%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-secondary">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
